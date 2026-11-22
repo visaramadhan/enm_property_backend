@@ -112,19 +112,32 @@ func (h *VendorPropertyHandler) Create(c *gin.Context) {
 	httpx.Created(c, detail)
 }
 
-// Detail mengembalikan satu properti mitra.
+// Detail mengembalikan satu properti mitra beserta data privat Developer & PIC.
+// Kepemilikan diperiksa di lapisan service sehingga mitra tidak dapat melihat
+// data PIC milik mitra lain.
 func (h *VendorPropertyHandler) Detail(c *gin.Context) {
 	var params dto.IDParam
 	if !middleware.BindURI(c, &params) {
 		return
 	}
 
-	detail, err := h.services.Property.Get(params.ID)
+	detail, err := h.services.Property.Get(middleware.CurrentPartner(c), params.ID)
 	if err != nil {
 		httpx.Respond(c, err)
 		return
 	}
 	httpx.OK(c, detail)
+}
+
+// DeveloperSuggestions mengembalikan saran cepat data Developer & PIC yang
+// pernah diisi mitra pada listing lain (untuk pengisian formulir).
+func (h *VendorPropertyHandler) DeveloperSuggestions(c *gin.Context) {
+	suggestions, err := h.services.Property.ListDeveloperSuggestions(middleware.CurrentPartner(c))
+	if err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+	httpx.OK(c, suggestions)
 }
 
 // Update mengubah data properti mitra.

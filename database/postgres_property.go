@@ -14,7 +14,8 @@ const propertyColumns = `id, partner_id, partner_name, slug, title, description,
 	`property_type, category_id, address, city, province, district, latitude, longitude, price, ` +
 	`price_period, land_area, building_area, bedrooms, bathrooms, facilities, units_total, ` +
 	`units_available, status, views, contact_count, boost_active, boost_until, rating_count, ` +
-	`rating_avg, favorite_count, published_at, deleted_at, created_at, updated_at`
+	`rating_avg, favorite_count, published_at, deleted_at, created_at, updated_at, ` +
+	`developer_name, pic_name, pic_phone, pic_address`
 
 const photoColumns = `id, property_id, url, storage_path, mime_type, size_bytes, width, height, ` +
 	`sort_order, is_primary, created_at`
@@ -34,6 +35,7 @@ func scanProperty(row pgx.Row) (*models.Property, error) {
 		&property.Status, &property.Views, &property.ContactCount, &property.BoostActive,
 		&property.BoostUntil, &property.RatingCount, &property.RatingAvg, &property.FavoriteCount,
 		&property.PublishedAt, &property.DeletedAt, &property.CreatedAt, &property.UpdatedAt,
+		&property.DeveloperName, &property.PICName, &property.PICPhone, &property.PICAddress,
 	); err != nil {
 		return nil, err
 	}
@@ -128,7 +130,7 @@ func (r *postgresPropertyRepository) Create(property *models.Property) error {
 	ctx := context.Background()
 	const query = `INSERT INTO properties (` + propertyColumns + `)
 		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,
-			$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36)`
+			$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40)`
 	_, err := r.pool.Exec(ctx, query,
 		property.ID, property.PartnerID, property.PartnerName, property.Slug, property.Title,
 		property.Description, string(property.ListingType), string(property.PropertyType),
@@ -139,6 +141,7 @@ func (r *postgresPropertyRepository) Create(property *models.Property) error {
 		string(property.Status), property.Views, property.ContactCount, property.BoostActive,
 		property.BoostUntil, property.RatingCount, property.RatingAvg, property.FavoriteCount,
 		property.PublishedAt, property.DeletedAt, property.CreatedAt, property.UpdatedAt,
+		property.DeveloperName, property.PICName, property.PICPhone, property.PICAddress,
 	)
 	if err != nil {
 		return err
@@ -156,7 +159,8 @@ func (r *postgresPropertyRepository) Update(property *models.Property) error {
 		bathrooms = $21, facilities = $22, units_total = $23, units_available = $24,
 		status = $25, views = $26, contact_count = $27, boost_active = $28, boost_until = $29,
 		rating_count = $30, rating_avg = $31, favorite_count = $32, published_at = $33,
-		deleted_at = $34, created_at = $35, updated_at = $36
+		deleted_at = $34, created_at = $35, updated_at = $36,
+		developer_name = $37, pic_name = $38, pic_phone = $39, pic_address = $40
 		WHERE id = $1`
 	tag, err := r.pool.Exec(ctx, query,
 		property.ID, property.PartnerID, property.PartnerName, property.Slug, property.Title,
@@ -168,6 +172,7 @@ func (r *postgresPropertyRepository) Update(property *models.Property) error {
 		string(property.Status), property.Views, property.ContactCount, property.BoostActive,
 		property.BoostUntil, property.RatingCount, property.RatingAvg, property.FavoriteCount,
 		property.PublishedAt, property.DeletedAt, property.CreatedAt, property.UpdatedAt,
+		property.DeveloperName, property.PICName, property.PICPhone, property.PICAddress,
 	)
 	if err != nil {
 		return err

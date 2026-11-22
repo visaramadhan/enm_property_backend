@@ -189,6 +189,43 @@ func NewPropertySummaries(properties []*models.Property) []PropertySummary {
 	return views
 }
 
+// VendorPropertyDetail adalah detail properti milik mitra yang ikut menyertakan
+// data PRIVAT Developer & PIC.
+//
+// PENTING: DTO ini hanya boleh dipakai pada endpoint khusus mitra
+// (mis. `GET /vendor/properties/{id}`). Endpoint katalog publik tetap memakai
+// `PropertyDetail` agar data Developer/PIC tidak pernah terkirim ke pengunjung.
+type VendorPropertyDetail struct {
+	PropertyDetail
+	DeveloperName string `json:"developer_name"`
+	PICName       string `json:"pic_name"`
+	PICPhone      string `json:"pic_phone"`
+	PICAddress    string `json:"pic_address"`
+}
+
+// NewVendorPropertyDetail membentuk detail properti mitra dari entitas domain.
+func NewVendorPropertyDetail(property *models.Property) VendorPropertyDetail {
+	if property == nil {
+		return VendorPropertyDetail{}
+	}
+	return VendorPropertyDetail{
+		PropertyDetail: NewPropertyDetail(property),
+		DeveloperName:  property.DeveloperName,
+		PICName:        property.PICName,
+		PICPhone:       property.PICPhone,
+		PICAddress:     property.PICAddress,
+	}
+}
+
+// DeveloperSuggestionView adalah saran cepat data Developer & PIC yang pernah
+// diisi mitra pada listing lain, dipakai untuk mengisi formulir lebih cepat.
+type DeveloperSuggestionView struct {
+	DeveloperName string `json:"developer_name"`
+	PICName       string `json:"pic_name"`
+	PICPhone      string `json:"pic_phone"`
+	PICAddress    string `json:"pic_address"`
+}
+
 // PropertyFilterQuery adalah parameter pencarian katalog publik dan tabel properti.
 type PropertyFilterQuery struct {
 	Page         int    `form:"page"`
@@ -266,6 +303,12 @@ type CreatePropertyRequest struct {
 	UnitsTotal   int      `json:"units_total" validate:"omitempty,gte=0,lte=10000"`
 	// Status draft menyimpan sebagai draf, active langsung menayangkan.
 	Status string `json:"status" validate:"omitempty,oneof=draft active"`
+	// Data Developer & PIC (privat). Opsional agar listing lama maupun properti
+	// non-developer tetap dapat disimpan tanpa mengisi bagian ini.
+	DeveloperName string `json:"developer_name" validate:"omitempty,max=150"`
+	PICName       string `json:"pic_name" validate:"omitempty,max=150"`
+	PICPhone      string `json:"pic_phone" validate:"omitempty,max=40"`
+	PICAddress    string `json:"pic_address" validate:"omitempty,max=255"`
 }
 
 // SetPropertyStatusRequest adalah body PATCH /vendor/properties/{id}/status.
@@ -321,6 +364,11 @@ type AdminUpdatePropertyRequest struct {
 	UnitsTotal     *int     `json:"units_total" validate:"omitempty,gte=0,lte=10000"`
 	UnitsAvailable *int     `json:"units_available" validate:"omitempty,gte=0,lte=10000"`
 	Status         *string  `json:"status" validate:"omitempty,oneof=draft pending_review active inactive expired"`
+	// Data Developer & PIC (privat), hanya terlihat pada sisi mitra/admin.
+	DeveloperName *string `json:"developer_name" validate:"omitempty,max=150"`
+	PICName       *string `json:"pic_name" validate:"omitempty,max=150"`
+	PICPhone      *string `json:"pic_phone" validate:"omitempty,max=40"`
+	PICAddress    *string `json:"pic_address" validate:"omitempty,max=255"`
 }
 
 // priceLabel menambahkan satuan periode pada label harga sewa.

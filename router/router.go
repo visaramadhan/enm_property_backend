@@ -207,6 +207,8 @@ func New(deps Deps) *gin.Engine {
 	vendor := api.Group("/vendor", authRequired, middleware.RequireRole(models.RoleMitra), activePartner)
 	vendor.GET("/dashboard", vendorDashboardHandler.Dashboard)
 	vendor.GET("/subscription", vendorSubscriptionHandler.Current)
+	// Saran cepat data Developer & PIC (privat) dari listing mitra sebelumnya.
+	vendor.GET("/developer-suggestions", vendorPropertyHandler.DeveloperSuggestions)
 
 	vendor.GET("/properties", vendorPropertyHandler.List)
 	vendor.GET("/properties/:id", vendorPropertyHandler.Detail)

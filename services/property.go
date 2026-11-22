@@ -49,34 +49,34 @@ func (s *PropertyService) EnforceSlot(partnerID string) error {
 }
 
 // Create menambahkan properti baru milik mitra.
-func (s *PropertyService) Create(partner *models.Partner, req dto.CreatePropertyRequest) (dto.PropertyDetail, error) {
+func (s *PropertyService) Create(partner *models.Partner, req dto.CreatePropertyRequest) (dto.VendorPropertyDetail, error) {
 	if partner == nil {
-		return dto.PropertyDetail{}, httpx.BadRequest("Profil kemitraan tidak tersedia")
+		return dto.VendorPropertyDetail{}, httpx.BadRequest("Profil kemitraan tidak tersedia")
 	}
 	if err := s.EnforceSlot(partner.ID); err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
 
 	property, err := s.build(partner, req, "")
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
 	if err := s.deps.Repos.Properties.Create(property); err != nil {
-		return dto.PropertyDetail{}, httpx.Internal(err)
+		return dto.VendorPropertyDetail{}, httpx.Internal(err)
 	}
-	return s.detail(property), nil
+	return s.vendorDetail(property), nil
 }
 
 // Update mengubah data properti milik mitra.
-func (s *PropertyService) Update(partner *models.Partner, id string, req dto.CreatePropertyRequest) (dto.PropertyDetail, error) {
+func (s *PropertyService) Update(partner *models.Partner, id string, req dto.CreatePropertyRequest) (dto.VendorPropertyDetail, error) {
 	property, err := s.owned(partner, id)
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
 
 	rebuilt, err := s.build(partner, req, property.ID)
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
 	applyPropertyFields(property, rebuilt)
 
@@ -93,9 +93,9 @@ func (s *PropertyService) Update(partner *models.Partner, id string, req dto.Cre
 	property.UpdatedAt = timeNow()
 
 	if err := s.deps.Repos.Properties.Update(property); err != nil {
-		return dto.PropertyDetail{}, httpx.Internal(err)
+		return dto.VendorPropertyDetail{}, httpx.Internal(err)
 	}
-	return s.detail(property), nil
+	return s.vendorDetail(property), nil
 }
 
 // Delete melakukan penghapusan lunak properti milik mitra.
@@ -141,13 +141,49 @@ func (s *PropertyService) ListForAdmin(q dto.PropertyFilterQuery) (dto.ListResul
 	return dto.NewListResult(dto.NewPropertySummaries(properties), total), nil
 }
 
-// Get mengembalikan detail properti berdasarkan ID.
-func (s *PropertyService) Get(id string) (dto.PropertyDetail, error) {
-	property, err := s.GetEntity(id)
+// Get mengembalikan detail properti milik mitra beserta data privat
+// Developer & PIC. Kepemilikan diperiksa ketat agar mitra tidak dapat melihat
+// data PIC milik mitra lain.
+func (s *PropertyService) Get(partner *models.Partner, id string) (dto.VendorPropertyDetail, error) {
+	property, err := s.owned(partner, id)
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
-	return s.detail(property), nil
+	return s.vendorDetail(property), nil
+}
+
+// ListDeveloperSuggestions mengembalikan daftar unik Developer & PIC yang
+// pernah diisi mitra pada listing lain, dipakai untuk pengisian cepat (quick
+// fill) pada formulir properti.
+func (s *PropertyService) ListDeveloperSuggestions(partner *models.Partner) ([]dto.DeveloperSuggestionView, error) {
+	if partner == nil {
+		return nil, httpx.BadRequest("Profil kemitraan tidak tersedia")
+	}
+
+	properties, err := s.deps.Repos.Properties.ListAllByPartner(partner.ID)
+	if err != nil {
+		return nil, httpx.Internal(err)
+	}
+
+	seen := make(map[string]bool)
+	suggestions := make([]dto.DeveloperSuggestionView, 0)
+	for _, property := range properties {
+		if property.IsDeleted() {
+			continue
+		}
+		name := strings.TrimSpace(property.DeveloperName)
+		if name == "" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		suggestions = append(suggestions, dto.DeveloperSuggestionView{
+			DeveloperName: name,
+			PICName:       property.PICName,
+			PICPhone:      property.PICPhone,
+			PICAddress:    property.PICAddress,
+		})
+	}
+	return suggestions, nil
 }
 
 // GetEntity mengambil entitas properti berdasarkan ID.
@@ -163,12 +199,16 @@ func (s *PropertyService) GetEntity(id string) (*models.Property, error) {
 }
 
 // SetStatus mengubah status tayang properti milik mitra.
-func (s *PropertyService) SetStatus(partner *models.Partner, id string, status models.PropertyStatus) (dto.PropertyDetail, error) {
+func (s *PropertyService) SetStatus(partner *models.Partner, id string, status models.PropertyStatus) (dto.VendorPropertyDetail, error) {
 	property, err := s.owned(partner, id)
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
-	return s.applyStatus(property, status)
+	updated, err := s.applyStatus(property, status)
+	if err != nil {
+		return dto.VendorPropertyDetail{}, err
+	}
+	return s.vendorDetail(updated), nil
 }
 
 // SetStatusByAdmin mengubah status properti oleh pengelola platform.
@@ -178,45 +218,49 @@ func (s *PropertyService) SetStatusByAdmin(id string, status models.PropertyStat
 	if err != nil {
 		return dto.PropertyDetail{}, err
 	}
-	return s.applyStatus(property, status)
-}
-
-// SetAvailability memperbarui jumlah unit yang masih tersedia.
-func (s *PropertyService) SetAvailability(partner *models.Partner, id string, units int) (dto.PropertyDetail, error) {
-	property, err := s.owned(partner, id)
+	updated, err := s.applyStatus(property, status)
 	if err != nil {
 		return dto.PropertyDetail{}, err
 	}
+	return s.detail(updated), nil
+}
+
+// SetAvailability memperbarui jumlah unit yang masih tersedia.
+func (s *PropertyService) SetAvailability(partner *models.Partner, id string, units int) (dto.VendorPropertyDetail, error) {
+	property, err := s.owned(partner, id)
+	if err != nil {
+		return dto.VendorPropertyDetail{}, err
+	}
 	if units > property.UnitsTotal {
-		return dto.PropertyDetail{}, httpx.BadRequest("Jumlah unit tersedia tidak boleh melebihi total unit")
+		return dto.VendorPropertyDetail{}, httpx.BadRequest("Jumlah unit tersedia tidak boleh melebihi total unit")
 	}
 	property.UnitsAvailable = units
 	property.UpdatedAt = timeNow()
 	if err := s.deps.Repos.Properties.Update(property); err != nil {
-		return dto.PropertyDetail{}, httpx.Internal(err)
+		return dto.VendorPropertyDetail{}, httpx.Internal(err)
 	}
-	return s.detail(property), nil
+	return s.vendorDetail(property), nil
 }
 
 // SetBoost mengaktifkan atau mematikan boost sebuah listing mitra. Saat
 // diaktifkan, kuota boost paket aktif ditegakkan dan masa boost ditetapkan
 // selama boostDurationDays.
-func (s *PropertyService) SetBoost(partner *models.Partner, id string, active bool) (dto.PropertyDetail, error) {
+func (s *PropertyService) SetBoost(partner *models.Partner, id string, active bool) (dto.VendorPropertyDetail, error) {
 	property, err := s.owned(partner, id)
 	if err != nil {
-		return dto.PropertyDetail{}, err
+		return dto.VendorPropertyDetail{}, err
 	}
 
 	if active {
 		plan, err := s.activePlan(partner.ID)
 		if err != nil {
-			return dto.PropertyDetail{}, err
+			return dto.VendorPropertyDetail{}, err
 		}
 		if plan == nil || !plan.BoostEnabled || plan.BoostQuota <= 0 {
-			return dto.PropertyDetail{}, httpx.Unprocessable("Paket Anda belum menyediakan fitur boost listing")
+			return dto.VendorPropertyDetail{}, httpx.Unprocessable("Paket Anda belum menyediakan fitur boost listing")
 		}
 		if !property.BoostActive && s.activeBoostCount(partner.ID) >= plan.BoostQuota {
-			return dto.PropertyDetail{}, httpx.Unprocessable("Kuota boost paket sudah penuh, nonaktifkan boost lain atau upgrade paket Anda")
+			return dto.VendorPropertyDetail{}, httpx.Unprocessable("Kuota boost paket sudah penuh, nonaktifkan boost lain atau upgrade paket Anda")
 		}
 		until := timeNow().AddDate(0, 0, boostDurationDays)
 		property.BoostActive = true
@@ -228,9 +272,9 @@ func (s *PropertyService) SetBoost(partner *models.Partner, id string, active bo
 	property.UpdatedAt = timeNow()
 
 	if err := s.deps.Repos.Properties.Update(property); err != nil {
-		return dto.PropertyDetail{}, httpx.Internal(err)
+		return dto.VendorPropertyDetail{}, httpx.Internal(err)
 	}
-	return s.detail(property), nil
+	return s.vendorDetail(property), nil
 }
 
 // ListLeads mengembalikan catatan lead pada satu properti milik mitra, dapat
@@ -439,6 +483,18 @@ func (s *PropertyService) AdminUpdate(id string, req dto.AdminUpdatePropertyRequ
 			property.PublishedAt = &now
 		}
 	}
+	if req.DeveloperName != nil {
+		property.DeveloperName = strings.TrimSpace(*req.DeveloperName)
+	}
+	if req.PICName != nil {
+		property.PICName = strings.TrimSpace(*req.PICName)
+	}
+	if req.PICPhone != nil {
+		property.PICPhone = strings.TrimSpace(*req.PICPhone)
+	}
+	if req.PICAddress != nil {
+		property.PICAddress = strings.TrimSpace(*req.PICAddress)
+	}
 	property.UpdatedAt = timeNow()
 
 	if err := s.deps.Repos.Properties.Update(property); err != nil {
@@ -447,8 +503,9 @@ func (s *PropertyService) AdminUpdate(id string, req dto.AdminUpdatePropertyRequ
 	return s.detail(property), nil
 }
 
-// applyStatus menyimpan perubahan status properti.
-func (s *PropertyService) applyStatus(property *models.Property, status models.PropertyStatus) (dto.PropertyDetail, error) {
+// applyStatus menyimpan perubahan status properti dan mengembalikan entitas
+// terbaru agar pemanggil dapat membentuk detail sesuai konteks (publik/mitra).
+func (s *PropertyService) applyStatus(property *models.Property, status models.PropertyStatus) (*models.Property, error) {
 	now := timeNow()
 	property.Status = status
 	if status == models.PropertyStatusActive && property.PublishedAt == nil {
@@ -457,9 +514,9 @@ func (s *PropertyService) applyStatus(property *models.Property, status models.P
 	property.UpdatedAt = now
 
 	if err := s.deps.Repos.Properties.Update(property); err != nil {
-		return dto.PropertyDetail{}, httpx.Internal(err)
+		return nil, httpx.Internal(err)
 	}
-	return s.detail(property), nil
+	return property, nil
 }
 
 // build menyusun entitas properti dari permintaan pembuatan mitra.
@@ -513,8 +570,13 @@ func (s *PropertyService) build(partner *models.Partner, req dto.CreatePropertyR
 		UnitsTotal:     req.UnitsTotal,
 		UnitsAvailable: req.UnitsTotal,
 		Status:         status,
-		CreatedAt:      now,
-		UpdatedAt:      now,
+		// Data Developer & PIC (privat): hanya tampil pada sisi mitra/admin.
+		DeveloperName: strings.TrimSpace(req.DeveloperName),
+		PICName:       strings.TrimSpace(req.PICName),
+		PICPhone:      strings.TrimSpace(req.PICPhone),
+		PICAddress:    strings.TrimSpace(req.PICAddress),
+		CreatedAt:     now,
+		UpdatedAt:     now,
 	}
 	if status == models.PropertyStatusActive {
 		property.PublishedAt = &now
@@ -568,6 +630,29 @@ func (s *PropertyService) detail(property *models.Property) dto.PropertyDetail {
 	return view
 }
 
+// vendorDetail membentuk detail properti milik mitra yang turut menyertakan
+// data PRIVAT Developer & PIC.
+//
+// PENTING: hanya dipakai oleh service yang melayani endpoint mitra terautentikasi
+// (create/update/detail/status/availability/boost). Endpoint publik tetap memakai
+// `detail` agar data Developer & PIC tidak pernah terkirim ke pengunjung.
+func (s *PropertyService) vendorDetail(property *models.Property) dto.VendorPropertyDetail {
+	view := dto.NewVendorPropertyDetail(property)
+	if partner, err := s.deps.Repos.Partners.GetByID(property.PartnerID); err == nil && partner != nil {
+		view.Partner = &dto.PartnerSummary{
+			ID:           partner.ID,
+			BusinessName: partner.BusinessName,
+			PICName:      partner.PICName,
+			Phone:        partner.Phone,
+			Email:        partner.Email,
+			City:         partner.City,
+			Province:     partner.Province,
+		}
+		view.PartnerName = partner.BusinessName
+	}
+	return view
+}
+
 // applyPropertyFields menyalin bidang yang dapat diubah dari satu entitas ke entitas lain.
 func applyPropertyFields(dst, src *models.Property) {
 	dst.Slug = src.Slug
@@ -591,4 +676,8 @@ func applyPropertyFields(dst, src *models.Property) {
 	dst.UnitsTotal = src.UnitsTotal
 	dst.UnitsAvailable = src.UnitsAvailable
 	dst.PartnerName = src.PartnerName
+	dst.DeveloperName = src.DeveloperName
+	dst.PICName = src.PICName
+	dst.PICPhone = src.PICPhone
+	dst.PICAddress = src.PICAddress
 }

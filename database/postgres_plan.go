@@ -9,7 +9,7 @@ import (
 	"enmproperty/backend/models"
 )
 
-const planColumns = `id, slug, name, description, price, duration_days, listing_quota, features, ` +
+const planColumns = `id, slug, name, description, description_en, price, duration_days, listing_quota, features, ` +
 	`is_free, is_active, sort_order, level, boost_enabled, boost_quota, keyword_access, ` +
 	`catalog_access, whatsapp_access, created_at, updated_at`
 
@@ -19,7 +19,7 @@ type postgresPlanRepository struct{ pool pgxPool }
 func scanPlan(row pgx.Row) (*models.Plan, error) {
 	var plan models.Plan
 	if err := row.Scan(
-		&plan.ID, &plan.Slug, &plan.Name, &plan.Description, &plan.Price, &plan.DurationDays,
+		&plan.ID, &plan.Slug, &plan.Name, &plan.Description, &plan.DescriptionEN, &plan.Price, &plan.DurationDays,
 		&plan.ListingQuota, &plan.Features, &plan.IsFree, &plan.IsActive, &plan.SortOrder,
 		&plan.Level, &plan.BoostEnabled, &plan.BoostQuota, &plan.KeywordAccess,
 		&plan.CatalogAccess, &plan.WhatsAppAccess, &plan.CreatedAt, &plan.UpdatedAt,
@@ -41,9 +41,9 @@ func (r *postgresPlanRepository) Create(plan *models.Plan) error {
 	}
 
 	const query = `INSERT INTO plans (` + planColumns + `)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`
 	_, err := r.pool.Exec(ctx, query,
-		plan.ID, plan.Slug, plan.Name, plan.Description, plan.Price, plan.DurationDays,
+		plan.ID, plan.Slug, plan.Name, plan.Description, plan.DescriptionEN, plan.Price, plan.DurationDays,
 		plan.ListingQuota, plan.Features, plan.IsFree, plan.IsActive, plan.SortOrder,
 		plan.Level, plan.BoostEnabled, plan.BoostQuota, plan.KeywordAccess,
 		plan.CatalogAccess, plan.WhatsAppAccess, plan.CreatedAt, plan.UpdatedAt,
@@ -54,13 +54,13 @@ func (r *postgresPlanRepository) Create(plan *models.Plan) error {
 func (r *postgresPlanRepository) Update(plan *models.Plan) error {
 	ctx := context.Background()
 	const query = `UPDATE plans SET
-		slug = $2, name = $3, description = $4, price = $5, duration_days = $6,
-		listing_quota = $7, features = $8, is_free = $9, is_active = $10, sort_order = $11,
-		level = $12, boost_enabled = $13, boost_quota = $14, keyword_access = $15,
-		catalog_access = $16, whatsapp_access = $17, created_at = $18, updated_at = $19
+		slug = $2, name = $3, description = $4, description_en = $5, price = $6, duration_days = $7,
+		listing_quota = $8, features = $9, is_free = $10, is_active = $11, sort_order = $12,
+		level = $13, boost_enabled = $14, boost_quota = $15, keyword_access = $16,
+		catalog_access = $17, whatsapp_access = $18, created_at = $19, updated_at = $20
 		WHERE id = $1`
 	tag, err := r.pool.Exec(ctx, query,
-		plan.ID, plan.Slug, plan.Name, plan.Description, plan.Price, plan.DurationDays,
+		plan.ID, plan.Slug, plan.Name, plan.Description, plan.DescriptionEN, plan.Price, plan.DurationDays,
 		plan.ListingQuota, plan.Features, plan.IsFree, plan.IsActive, plan.SortOrder,
 		plan.Level, plan.BoostEnabled, plan.BoostQuota, plan.KeywordAccess,
 		plan.CatalogAccess, plan.WhatsAppAccess, plan.CreatedAt, plan.UpdatedAt,

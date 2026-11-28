@@ -82,6 +82,7 @@ func (s *PlanService) Create(req dto.CreatePlanRequest) (dto.PlanView, error) {
 		Slug:           planSlug,
 		Name:           strings.TrimSpace(req.Name),
 		Description:    strings.TrimSpace(req.Description),
+		DescriptionEN:  strings.TrimSpace(req.DescriptionEN),
 		Price:          req.Price,
 		DurationDays:   req.DurationDays,
 		ListingQuota:   req.ListingQuota,
@@ -118,6 +119,9 @@ func (s *PlanService) Update(id string, req dto.UpdatePlanRequest) (dto.PlanView
 	}
 	if req.Description != nil {
 		plan.Description = strings.TrimSpace(*req.Description)
+	}
+	if req.DescriptionEN != nil {
+		plan.DescriptionEN = strings.TrimSpace(*req.DescriptionEN)
 	}
 	if req.Price != nil {
 		plan.Price = *req.Price

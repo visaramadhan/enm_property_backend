@@ -41,6 +41,14 @@ type LandingContentView struct {
 	FooterDescription  string              `json:"footer_description"`
 	FooterCopyright    string              `json:"footer_copyright"`
 	FooterLinks        []LandingFooterLink `json:"footer_links"`
+	// Kontak dan tautan media sosial footer.
+	FooterAddress   string `json:"footer_address"`
+	FooterPhone     string `json:"footer_phone"`
+	FooterEmail     string `json:"footer_email"`
+	FooterHours     string `json:"footer_hours"`
+	FooterInstagram string `json:"footer_instagram"`
+	FooterTiktok    string `json:"footer_tiktok"`
+	FooterLinkedin  string `json:"footer_linkedin"`
 
 	// Varian bahasa Inggris (khusus halaman landing /en). Nilai kosong berarti
 	// tampilan Inggris memakai teks bawaan komponen.
@@ -68,6 +76,9 @@ type LandingContentView struct {
 	FooterDescriptionEN string              `json:"footer_description_en"`
 	FooterCopyrightEN   string              `json:"footer_copyright_en"`
 	FooterLinksEN       []LandingFooterLink `json:"footer_links_en"`
+	// Varian Inggris alamat dan jam operasional footer.
+	FooterAddressEN string `json:"footer_address_en"`
+	FooterHoursEN   string `json:"footer_hours_en"`
 
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -124,6 +135,14 @@ type UpdateLandingRequest struct {
 	FooterDescription  string              `json:"footer_description" validate:"max=300"`
 	FooterCopyright    string              `json:"footer_copyright" validate:"max=200"`
 	FooterLinks        []LandingFooterLink `json:"footer_links" validate:"max=8,dive"`
+	// Kontak dan tautan media sosial footer.
+	FooterAddress   string `json:"footer_address" validate:"max=300"`
+	FooterPhone     string `json:"footer_phone" validate:"max=40"`
+	FooterEmail     string `json:"footer_email" validate:"max=120"`
+	FooterHours     string `json:"footer_hours" validate:"max=120"`
+	FooterInstagram string `json:"footer_instagram" validate:"max=200"`
+	FooterTiktok    string `json:"footer_tiktok" validate:"max=200"`
+	FooterLinkedin  string `json:"footer_linkedin" validate:"max=200"`
 
 	// Varian bahasa Inggris bersifat opsional (tanpa `required`) agar admin
 	// tetap dapat menyimpan walau terjemahan belum lengkap.
@@ -151,6 +170,9 @@ type UpdateLandingRequest struct {
 	FooterDescriptionEN string              `json:"footer_description_en" validate:"max=300"`
 	FooterCopyrightEN   string              `json:"footer_copyright_en" validate:"max=200"`
 	FooterLinksEN       []LandingFooterLink `json:"footer_links_en" validate:"max=8,dive"`
+	// Varian Inggris alamat dan jam operasional footer.
+	FooterAddressEN string `json:"footer_address_en" validate:"max=300"`
+	FooterHoursEN   string `json:"footer_hours_en" validate:"max=120"`
 }
 
 // LandingImageParam adalah parameter path jenis gambar landing yang diunggah.
@@ -219,6 +241,13 @@ func NewLandingContentView(items []*models.LandingContent) LandingContentView {
 		FooterDescription:  values[models.LandingFooterDescription],
 		FooterCopyright:    values[models.LandingFooterCopyright],
 		FooterLinks:        DecodeFooterLinks(values[models.LandingFooterLinks]),
+		FooterAddress:      values[models.LandingFooterAddress],
+		FooterPhone:        values[models.LandingFooterPhone],
+		FooterEmail:        values[models.LandingFooterEmail],
+		FooterHours:        values[models.LandingFooterHours],
+		FooterInstagram:    values[models.LandingFooterInstagram],
+		FooterTiktok:       values[models.LandingFooterTiktok],
+		FooterLinkedin:     values[models.LandingFooterLinkedin],
 
 		HeroTitleEN:       values[models.LandingHeroTitleEN],
 		HeroSubtitleEN:    values[models.LandingHeroSubtitleEN],
@@ -243,6 +272,8 @@ func NewLandingContentView(items []*models.LandingContent) LandingContentView {
 		FooterDescriptionEN: values[models.LandingFooterDescriptionEN],
 		FooterCopyrightEN:   values[models.LandingFooterCopyrightEN],
 		FooterLinksEN:       DecodeFooterLinks(values[models.LandingFooterLinksEN]),
+		FooterAddressEN:     values[models.LandingFooterAddressEN],
+		FooterHoursEN:       values[models.LandingFooterHoursEN],
 
 		UpdatedAt: updatedAt,
 	}

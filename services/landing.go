@@ -68,6 +68,13 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 		models.LandingFooterDescription:  strings.TrimSpace(req.FooterDescription),
 		models.LandingFooterCopyright:    strings.TrimSpace(req.FooterCopyright),
 		models.LandingFooterLinks:        dto.EncodeFooterLinks(cleanFooterLinks(req.FooterLinks)),
+		models.LandingFooterAddress:      strings.TrimSpace(req.FooterAddress),
+		models.LandingFooterPhone:        strings.TrimSpace(req.FooterPhone),
+		models.LandingFooterEmail:        strings.TrimSpace(req.FooterEmail),
+		models.LandingFooterHours:        strings.TrimSpace(req.FooterHours),
+		models.LandingFooterInstagram:    strings.TrimSpace(req.FooterInstagram),
+		models.LandingFooterTiktok:       strings.TrimSpace(req.FooterTiktok),
+		models.LandingFooterLinkedin:     strings.TrimSpace(req.FooterLinkedin),
 
 		models.LandingHeroTitleEN:       strings.TrimSpace(req.HeroTitleEN),
 		models.LandingHeroSubtitleEN:    strings.TrimSpace(req.HeroSubtitleEN),
@@ -92,6 +99,8 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 		models.LandingFooterDescriptionEN: strings.TrimSpace(req.FooterDescriptionEN),
 		models.LandingFooterCopyrightEN:   strings.TrimSpace(req.FooterCopyrightEN),
 		models.LandingFooterLinksEN:       dto.EncodeFooterLinks(cleanFooterLinks(req.FooterLinksEN)),
+		models.LandingFooterAddressEN:     strings.TrimSpace(req.FooterAddressEN),
+		models.LandingFooterHoursEN:       strings.TrimSpace(req.FooterHoursEN),
 	}
 
 	for key, value := range values {

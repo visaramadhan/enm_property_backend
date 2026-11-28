@@ -58,17 +58,20 @@ func (p *Partner) IsActive() bool { return p.Status == PartnerStatusActive }
 // bobot boost di katalog), serta akses ke pengaturan keyword, katalog, dan
 // nomor WhatsApp. Paket gratis tidak memperoleh ketiga akses tersebut.
 type Plan struct {
-	ID           string   `json:"id"`
-	Slug         string   `json:"slug"`
-	Name         string   `json:"name"`
-	Description  string   `json:"description"`
-	Price        int64    `json:"price"`
-	DurationDays int      `json:"duration_days"`
-	ListingQuota int      `json:"listing_quota"`
-	Features     []string `json:"features"`
-	IsFree       bool     `json:"is_free"`
-	IsActive     bool     `json:"is_active"`
-	SortOrder    int      `json:"sort_order"`
+	ID          string `json:"id"`
+	Slug        string `json:"slug"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// DescriptionEN adalah varian bahasa Inggris dari deskripsi paket yang
+	// ditampilkan pada halaman landing /en.
+	DescriptionEN string   `json:"description_en"`
+	Price         int64    `json:"price"`
+	DurationDays  int      `json:"duration_days"`
+	ListingQuota  int      `json:"listing_quota"`
+	Features      []string `json:"features"`
+	IsFree        bool     `json:"is_free"`
+	IsActive      bool     `json:"is_active"`
+	SortOrder     int      `json:"sort_order"`
 	// Level menentukan prioritas tampil di katalog (1 terendah, makin tinggi makin atas).
 	Level int `json:"level"`
 	// BoostEnabled menandakan paket boleh memakai fitur boost listing.

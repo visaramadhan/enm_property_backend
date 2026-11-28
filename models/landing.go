@@ -45,6 +45,15 @@ const (
 	LandingFooterCopyright    = "footer_copyright"
 	// Daftar tautan navigasi footer (JSON [{label,href}]).
 	LandingFooterLinks = "footer_links"
+	// Kontak dan tautan media sosial footer. Nilai kosong berarti halaman
+	// memakai teks bawaan komponen.
+	LandingFooterAddress   = "footer_address"
+	LandingFooterPhone     = "footer_phone"
+	LandingFooterEmail     = "footer_email"
+	LandingFooterHours     = "footer_hours"
+	LandingFooterInstagram = "footer_instagram"
+	LandingFooterTiktok    = "footer_tiktok"
+	LandingFooterLinkedin  = "footer_linkedin"
 
 	// Varian bahasa Inggris (English). Hanya berlaku untuk halaman landing
 	// versi /en. Nilai kosong berarti tampilan Inggris memakai teks bawaan
@@ -75,6 +84,9 @@ const (
 	LandingFooterDescriptionEN = "footer_description_en"
 	LandingFooterCopyrightEN   = "footer_copyright_en"
 	LandingFooterLinksEN       = "footer_links_en"
+	// Varian Inggris alamat dan jam operasional footer.
+	LandingFooterAddressEN = "footer_address_en"
+	LandingFooterHoursEN   = "footer_hours_en"
 )
 
 // LandingContent adalah satu pasangan kunci-nilai konten landing page.

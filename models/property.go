@@ -4,47 +4,47 @@ import "time"
 
 // Property adalah listing properti milik mitra.
 type Property struct {
-	ID           string       `json:"id"`
-	PartnerID    string       `json:"partner_id"`
-	PartnerName  string       `json:"partner_name"`
-	Slug         string       `json:"slug"`
-	Title        string       `json:"title"`
-	Description  string       `json:"description"`
-	ListingType  ListingType  `json:"listing_type"`
-	PropertyType PropertyType `json:"property_type"`
+	ID             string          `json:"id"`
+	PartnerID      string          `json:"partner_id"`
+	PartnerName    string          `json:"partner_name"`
+	Slug           string          `json:"slug"`
+	Title          string          `json:"title"`
+	Description    string          `json:"description"`
+	ListingType    ListingType     `json:"listing_type"`
+	PropertyType   PropertyType    `json:"property_type"`
 	// CategoryID menautkan properti ke kategori master data (opsional).
-	CategoryID     string         `json:"category_id"`
-	Address        string         `json:"address"`
-	City           string         `json:"city"`
-	Province       string         `json:"province"`
-	District       string         `json:"district"`
-	Latitude       float64        `json:"latitude"`
-	Longitude      float64        `json:"longitude"`
-	Price          int64          `json:"price"`
-	PricePeriod    PricePeriod    `json:"price_period,omitempty"`
-	LandArea       int            `json:"land_area"`
-	BuildingArea   int            `json:"building_area"`
-	Bedrooms       int            `json:"bedrooms"`
-	Bathrooms      int            `json:"bathrooms"`
-	Facilities     []string       `json:"facilities"`
-	UnitsTotal     int            `json:"units_total"`
-	UnitsAvailable int            `json:"units_available"`
-	Status         PropertyStatus `json:"status"`
-	Views          int            `json:"views"`
-	ContactCount   int            `json:"contact_count"`
+	CategoryID string `json:"category_id"`
+	Address        string          `json:"address"`
+	City           string          `json:"city"`
+	Province       string          `json:"province"`
+	District       string          `json:"district"`
+	Latitude       float64         `json:"latitude"`
+	Longitude      float64         `json:"longitude"`
+	Price          int64           `json:"price"`
+	PricePeriod    PricePeriod     `json:"price_period,omitempty"`
+	LandArea       int             `json:"land_area"`
+	BuildingArea   int             `json:"building_area"`
+	Bedrooms       int             `json:"bedrooms"`
+	Bathrooms      int             `json:"bathrooms"`
+	Facilities     []string        `json:"facilities"`
+	UnitsTotal     int             `json:"units_total"`
+	UnitsAvailable int             `json:"units_available"`
+	Status         PropertyStatus  `json:"status"`
+	Views          int             `json:"views"`
+	ContactCount   int             `json:"contact_count"`
 	// BoostActive menandakan listing sedang di-boost oleh mitra berpaket.
 	BoostActive bool `json:"boost_active"`
 	// BoostUntil adalah batas waktu boost; boost hanya berlaku sampai waktu ini.
 	BoostUntil *time.Time `json:"boost_until,omitempty"`
 	// Statistik reputasi yang dipakai algoritma pengurutan katalog.
-	RatingCount   int             `json:"rating_count"`
-	RatingAvg     float64         `json:"rating_avg"`
-	FavoriteCount int             `json:"favorite_count"`
-	Photos        []PropertyPhoto `json:"photos,omitempty"`
-	PublishedAt   *time.Time      `json:"published_at,omitempty"`
-	DeletedAt     *time.Time      `json:"deleted_at,omitempty"`
-	CreatedAt     time.Time       `json:"created_at"`
-	UpdatedAt     time.Time       `json:"updated_at"`
+	RatingCount   int     `json:"rating_count"`
+	RatingAvg     float64 `json:"rating_avg"`
+	FavoriteCount int     `json:"favorite_count"`
+	Photos         []PropertyPhoto `json:"photos,omitempty"`
+	PublishedAt    *time.Time      `json:"published_at,omitempty"`
+	DeletedAt      *time.Time      `json:"deleted_at,omitempty"`
+	CreatedAt      time.Time       `json:"created_at"`
+	UpdatedAt      time.Time       `json:"updated_at"`
 	// Data developer/sumber properti; bersifat PRIVAT dan hanya boleh tampil
 	// pada dashboard mitra pemilik listing (serta admin), tidak pernah pada
 	// katalog maupun respons API publik.
@@ -120,11 +120,11 @@ type PropertyView struct {
 // sudah masuk; untuk kanal form, data pengirim disimpan pada kolom Name/Phone/
 // Message agar tetap tercatat walau pengunjung belum memiliki akun.
 type PropertyContact struct {
-	ID         string `json:"id"`
-	PropertyID string `json:"property_id"`
-	PartnerID  string `json:"partner_id"`
-	UserID     string `json:"user_id"`
-	Channel    string `json:"channel"`
+	ID         string    `json:"id"`
+	PropertyID string    `json:"property_id"`
+	PartnerID  string    `json:"partner_id"`
+	UserID     string    `json:"user_id"`
+	Channel    string    `json:"channel"`
 	// Name, Phone, dan Message hanya terisi pada kanal "form".
 	Name      string    `json:"name,omitempty"`
 	Phone     string    `json:"phone,omitempty"`

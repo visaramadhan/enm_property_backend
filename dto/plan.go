@@ -9,19 +9,21 @@ import (
 
 // PlanView adalah representasi paket langganan untuk halaman pricing dan admin.
 type PlanView struct {
-	ID           string   `json:"id"`
-	Slug         string   `json:"slug"`
-	Name         string   `json:"name"`
-	Description  string   `json:"description"`
-	Price        int64    `json:"price"`
-	PriceLabel   string   `json:"price_label"`
-	DurationDays int      `json:"duration_days"`
-	ListingQuota int      `json:"listing_quota"`
-	IsUnlimited  bool     `json:"is_unlimited"`
-	Features     []string `json:"features"`
-	IsFree       bool     `json:"is_free"`
-	IsActive     bool     `json:"is_active"`
-	SortOrder    int      `json:"sort_order"`
+	ID          string `json:"id"`
+	Slug        string `json:"slug"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	// DescriptionEN adalah varian bahasa Inggris deskripsi paket (landing /en).
+	DescriptionEN string   `json:"description_en"`
+	Price         int64    `json:"price"`
+	PriceLabel    string   `json:"price_label"`
+	DurationDays  int      `json:"duration_days"`
+	ListingQuota  int      `json:"listing_quota"`
+	IsUnlimited   bool     `json:"is_unlimited"`
+	Features      []string `json:"features"`
+	IsFree        bool     `json:"is_free"`
+	IsActive      bool     `json:"is_active"`
+	SortOrder     int      `json:"sort_order"`
 	// Level menentukan prioritas tampil di katalog (makin tinggi makin atas).
 	Level int `json:"level"`
 	// BoostEnabled menandakan paket boleh memakai fitur boost listing.
@@ -50,6 +52,7 @@ func NewPlanView(plan *models.Plan) PlanView {
 		Slug:           plan.Slug,
 		Name:           plan.Name,
 		Description:    plan.Description,
+		DescriptionEN:  plan.DescriptionEN,
 		Price:          plan.Price,
 		PriceLabel:     money.Rupiah(plan.Price),
 		DurationDays:   plan.DurationDays,
@@ -84,6 +87,7 @@ type CreatePlanRequest struct {
 	Slug           string   `json:"slug" validate:"omitempty,max=60"`
 	Name           string   `json:"name" validate:"required,min=3,max=100"`
 	Description    string   `json:"description" validate:"omitempty,max=500"`
+	DescriptionEN  string   `json:"description_en" validate:"omitempty,max=500"`
 	Price          int64    `json:"price" validate:"gte=0"`
 	DurationDays   int      `json:"duration_days" validate:"required,gte=1,lte=3650"`
 	ListingQuota   int      `json:"listing_quota" validate:"required,gte=-1"`
@@ -103,6 +107,7 @@ type CreatePlanRequest struct {
 type UpdatePlanRequest struct {
 	Name           string   `json:"name" validate:"omitempty,min=3,max=100"`
 	Description    *string  `json:"description" validate:"omitempty,max=500"`
+	DescriptionEN  *string  `json:"description_en" validate:"omitempty,max=500"`
 	Price          *int64   `json:"price" validate:"omitempty,gte=0"`
 	DurationDays   *int     `json:"duration_days" validate:"omitempty,gte=1,lte=3650"`
 	ListingQuota   *int     `json:"listing_quota" validate:"omitempty,gte=-1"`

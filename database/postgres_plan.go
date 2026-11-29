@@ -74,6 +74,18 @@ func (r *postgresPlanRepository) Update(plan *models.Plan) error {
 	return nil
 }
 
+func (r *postgresPlanRepository) Delete(id string) error {
+	ctx := context.Background()
+	tag, err := r.pool.Exec(ctx, `DELETE FROM plans WHERE id = $1`, id)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
 func (r *postgresPlanRepository) GetByID(id string) (*models.Plan, error) {
 	ctx := context.Background()
 	plan, err := scanPlan(r.pool.QueryRow(ctx, `SELECT `+planColumns+` FROM plans WHERE id = $1`, id))

@@ -625,6 +625,26 @@ func (h *AdminPlanHandler) Reorder(c *gin.Context) {
 	httpx.OK(c, views)
 }
 
+// Delete menghapus paket langganan.
+func (h *AdminPlanHandler) Delete(c *gin.Context) {
+	var params dto.IDParam
+	if !middleware.BindURI(c, &params) {
+		return
+	}
+
+	if err := h.services.Plan.Delete(params.ID); err != nil {
+		httpx.Respond(c, err)
+		return
+	}
+
+	middleware.SetAudit(c, middleware.AuditEntry{
+		Action:   models.AuditActionDelete,
+		Entity:   "plan",
+		EntityID: params.ID,
+	})
+	httpx.NoContent(c)
+}
+
 // AdminAgreementHandler mengelola versi perjanjian kemitraan.
 type AdminAgreementHandler struct {
 	services *services.Services

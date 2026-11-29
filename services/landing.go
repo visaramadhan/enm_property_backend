@@ -44,6 +44,9 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 		models.LandingHeroCTAText:     strings.TrimSpace(req.HeroCTAText),
 		models.LandingHeroImageURL:    cleanURL(req.HeroImageURL),
 		models.LandingHeroImages:      dto.EncodeStringList(cleanURLs(req.HeroImages)),
+		models.LandingHeroEyebrow:     strings.TrimSpace(req.HeroEyebrow),
+		models.LandingHeroCTA2Text:    strings.TrimSpace(req.HeroCTA2Text),
+		models.LandingHeroNote:        strings.TrimSpace(req.HeroNote),
 		models.LandingMetaTitle:       strings.TrimSpace(req.MetaTitle),
 		models.LandingMetaDescription: strings.TrimSpace(req.MetaDescription),
 		models.LandingMetaOGImage:     cleanURL(req.MetaOGImage),
@@ -51,17 +54,23 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 		models.LandingCTATitle:        strings.TrimSpace(req.CTATitle),
 		models.LandingCTADescription:  strings.TrimSpace(req.CTADescription),
 
-		models.LandingKeunggulanTitle:    strings.TrimSpace(req.KeunggulanTitle),
-		models.LandingKeunggulanSubtitle: strings.TrimSpace(req.KeunggulanSubtitle),
-		models.LandingPropertiTitle:      strings.TrimSpace(req.PropertiTitle),
-		models.LandingPropertiSubtitle:   strings.TrimSpace(req.PropertiSubtitle),
-		models.LandingPaketTitle:         strings.TrimSpace(req.PaketTitle),
-		models.LandingPaketSubtitle:      strings.TrimSpace(req.PaketSubtitle),
-		models.LandingPanduanTitle:       strings.TrimSpace(req.PanduanTitle),
-		models.LandingPanduanSubtitle:    strings.TrimSpace(req.PanduanSubtitle),
-		models.LandingFAQTitle:           strings.TrimSpace(req.FAQTitle),
-		models.LandingFAQSubtitle:        strings.TrimSpace(req.FAQSubtitle),
-		models.LandingFAQItems:           dto.EncodeFAQItems(cleanFAQ(req.FAQItems)),
+		models.LandingKeunggulanTitle:        strings.TrimSpace(req.KeunggulanTitle),
+		models.LandingKeunggulanSubtitle:     strings.TrimSpace(req.KeunggulanSubtitle),
+		models.LandingPropertiTitle:          strings.TrimSpace(req.PropertiTitle),
+		models.LandingPropertiSubtitle:       strings.TrimSpace(req.PropertiSubtitle),
+		models.LandingPaketTitle:             strings.TrimSpace(req.PaketTitle),
+		models.LandingPaketSubtitle:          strings.TrimSpace(req.PaketSubtitle),
+		models.LandingPanduanTitle:           strings.TrimSpace(req.PanduanTitle),
+		models.LandingPanduanSubtitle:        strings.TrimSpace(req.PanduanSubtitle),
+		models.LandingFAQTitle:               strings.TrimSpace(req.FAQTitle),
+		models.LandingFAQSubtitle:            strings.TrimSpace(req.FAQSubtitle),
+		models.LandingFAQItems:               dto.EncodeFAQItems(cleanFAQ(req.FAQItems)),
+		models.LandingKeunggulanItems:        dto.EncodeItems(cleanItems(req.KeunggulanItems)),
+		models.LandingPanduanLangkah:         dto.EncodeItems(cleanItems(req.PanduanLangkah)),
+		models.LandingPanduanSebelumTitle:    strings.TrimSpace(req.PanduanSebelumTitle),
+		models.LandingPanduanSebelumSubtitle: strings.TrimSpace(req.PanduanSebelumSubtitle),
+		models.LandingPanduanPersiapan:       dto.EncodeItems(cleanItems(req.PanduanPersiapan)),
+		models.LandingPanduanAlur:            dto.EncodeItems(cleanItems(req.PanduanAlur)),
 
 		models.LandingFooterBrandInitial: strings.TrimSpace(req.FooterBrandInitial),
 		models.LandingFooterBrandName:    strings.TrimSpace(req.FooterBrandName),
@@ -79,22 +88,31 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 		models.LandingHeroTitleEN:       strings.TrimSpace(req.HeroTitleEN),
 		models.LandingHeroSubtitleEN:    strings.TrimSpace(req.HeroSubtitleEN),
 		models.LandingHeroCTATextEN:     strings.TrimSpace(req.HeroCTATextEN),
+		models.LandingHeroEyebrowEN:     strings.TrimSpace(req.HeroEyebrowEN),
+		models.LandingHeroCTA2TextEN:    strings.TrimSpace(req.HeroCTA2TextEN),
+		models.LandingHeroNoteEN:        strings.TrimSpace(req.HeroNoteEN),
 		models.LandingMetaTitleEN:       strings.TrimSpace(req.MetaTitleEN),
 		models.LandingMetaDescriptionEN: strings.TrimSpace(req.MetaDescriptionEN),
 		models.LandingCTATitleEN:        strings.TrimSpace(req.CTATitleEN),
 		models.LandingCTADescriptionEN:  strings.TrimSpace(req.CTADescriptionEN),
 
-		models.LandingKeunggulanTitleEN:    strings.TrimSpace(req.KeunggulanTitleEN),
-		models.LandingKeunggulanSubtitleEN: strings.TrimSpace(req.KeunggulanSubtitleEN),
-		models.LandingPropertiTitleEN:      strings.TrimSpace(req.PropertiTitleEN),
-		models.LandingPropertiSubtitleEN:   strings.TrimSpace(req.PropertiSubtitleEN),
-		models.LandingPaketTitleEN:         strings.TrimSpace(req.PaketTitleEN),
-		models.LandingPaketSubtitleEN:      strings.TrimSpace(req.PaketSubtitleEN),
-		models.LandingPanduanTitleEN:       strings.TrimSpace(req.PanduanTitleEN),
-		models.LandingPanduanSubtitleEN:    strings.TrimSpace(req.PanduanSubtitleEN),
-		models.LandingFAQTitleEN:           strings.TrimSpace(req.FAQTitleEN),
-		models.LandingFAQSubtitleEN:        strings.TrimSpace(req.FAQSubtitleEN),
-		models.LandingFAQItemsEN:           dto.EncodeFAQItems(cleanFAQ(req.FAQItemsEN)),
+		models.LandingKeunggulanTitleEN:        strings.TrimSpace(req.KeunggulanTitleEN),
+		models.LandingKeunggulanSubtitleEN:     strings.TrimSpace(req.KeunggulanSubtitleEN),
+		models.LandingPropertiTitleEN:          strings.TrimSpace(req.PropertiTitleEN),
+		models.LandingPropertiSubtitleEN:       strings.TrimSpace(req.PropertiSubtitleEN),
+		models.LandingPaketTitleEN:             strings.TrimSpace(req.PaketTitleEN),
+		models.LandingPaketSubtitleEN:          strings.TrimSpace(req.PaketSubtitleEN),
+		models.LandingPanduanTitleEN:           strings.TrimSpace(req.PanduanTitleEN),
+		models.LandingPanduanSubtitleEN:        strings.TrimSpace(req.PanduanSubtitleEN),
+		models.LandingFAQTitleEN:               strings.TrimSpace(req.FAQTitleEN),
+		models.LandingFAQSubtitleEN:            strings.TrimSpace(req.FAQSubtitleEN),
+		models.LandingFAQItemsEN:               dto.EncodeFAQItems(cleanFAQ(req.FAQItemsEN)),
+		models.LandingKeunggulanItemsEN:        dto.EncodeItems(cleanItems(req.KeunggulanItemsEN)),
+		models.LandingPanduanLangkahEN:         dto.EncodeItems(cleanItems(req.PanduanLangkahEN)),
+		models.LandingPanduanSebelumTitleEN:    strings.TrimSpace(req.PanduanSebelumTitleEN),
+		models.LandingPanduanSebelumSubtitleEN: strings.TrimSpace(req.PanduanSebelumSubtitleEN),
+		models.LandingPanduanPersiapanEN:       dto.EncodeItems(cleanItems(req.PanduanPersiapanEN)),
+		models.LandingPanduanAlurEN:            dto.EncodeItems(cleanItems(req.PanduanAlurEN)),
 
 		models.LandingFooterDescriptionEN: strings.TrimSpace(req.FooterDescriptionEN),
 		models.LandingFooterCopyrightEN:   strings.TrimSpace(req.FooterCopyrightEN),
@@ -217,6 +235,22 @@ func cleanFAQ(items []dto.LandingFAQItem) []dto.LandingFAQItem {
 			continue
 		}
 		hasil = append(hasil, dto.LandingFAQItem{Tanya: tanya, Jawab: jawab})
+	}
+	return hasil
+}
+
+// cleanItems membuang kartu/butir berjudul yang seluruhnya kosong tanpa
+// mengubah urutan. Butir dengan judul kosong namun deskripsi terisi tetap
+// dipertahankan agar suntingan bertahap admin tidak hilang.
+func cleanItems(items []dto.LandingItem) []dto.LandingItem {
+	hasil := make([]dto.LandingItem, 0, len(items))
+	for _, item := range items {
+		judul := strings.TrimSpace(item.Judul)
+		deskripsi := strings.TrimSpace(item.Deskripsi)
+		if judul == "" && deskripsi == "" {
+			continue
+		}
+		hasil = append(hasil, dto.LandingItem{Judul: judul, Deskripsi: deskripsi})
 	}
 	return hasil
 }

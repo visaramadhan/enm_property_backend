@@ -106,6 +106,7 @@ type PartnerRepository interface {
 type PlanRepository interface {
 	Create(plan *models.Plan) error
 	Update(plan *models.Plan) error
+	Delete(id string) error
 	GetByID(id string) (*models.Plan, error)
 	GetBySlug(slug string) (*models.Plan, error)
 	List(q ListQuery) ([]*models.Plan, int, error)

@@ -13,7 +13,13 @@ const (
 	LandingHeroImageURL = "hero_image_url"
 	// Daftar URL gambar kolase hero (JSON, maksimal 4). Bila kosong, halaman
 	// memakai hero_image_url lalu dilengkapi foto properti teratas.
-	LandingHeroImages      = "hero_images"
+	LandingHeroImages = "hero_images"
+	// Teks pendukung hero yang dapat disunting lewat editor visual: badge,
+	// label tombol CTA sekunder, dan catatan di bawah tombol.
+	LandingHeroEyebrow  = "hero_eyebrow"
+	LandingHeroCTA2Text = "hero_cta_secondary_text"
+	LandingHeroNote     = "hero_note"
+
 	LandingMetaTitle       = "meta_title"
 	LandingMetaDescription = "meta_description"
 	LandingMetaOGImage     = "meta_og_image"
@@ -36,6 +42,15 @@ const (
 	// Daftar pertanyaan umum yang dapat diedit admin (JSON [{tanya,jawab}]).
 	// Bila kosong, halaman memakai teks bawaan komponen.
 	LandingFAQItems = "faq_items"
+	// Daftar kartu keunggulan platform (JSON [{judul,deskripsi}]).
+	LandingKeunggulanItems = "keunggulan_items"
+	// Panduan kemitraan: daftar langkah (JSON), judul & subjudul blok "sebelum
+	// memulai", daftar persiapan (JSON), serta alur setelah mendaftar (JSON).
+	LandingPanduanLangkah         = "panduan_langkah"
+	LandingPanduanSebelumTitle    = "panduan_sebelum_title"
+	LandingPanduanSebelumSubtitle = "panduan_sebelum_subtitle"
+	LandingPanduanPersiapan       = "panduan_persiapan"
+	LandingPanduanAlur            = "panduan_alur"
 
 	// Identitas kaki halaman (footer). Nilai kosong berarti halaman memakai
 	// teks bawaan komponen.
@@ -78,6 +93,18 @@ const (
 	LandingFAQSubtitleEN        = "faq_subtitle_en"
 	// Varian Inggris daftar pertanyaan umum (JSON [{tanya,jawab}]).
 	LandingFAQItemsEN = "faq_items_en"
+
+	// Varian Inggris teks pendukung hero.
+	LandingHeroEyebrowEN  = "hero_eyebrow_en"
+	LandingHeroCTA2TextEN = "hero_cta_secondary_text_en"
+	LandingHeroNoteEN     = "hero_note_en"
+	// Varian Inggris daftar keunggulan dan panduan kemitraan.
+	LandingKeunggulanItemsEN        = "keunggulan_items_en"
+	LandingPanduanLangkahEN         = "panduan_langkah_en"
+	LandingPanduanSebelumTitleEN    = "panduan_sebelum_title_en"
+	LandingPanduanSebelumSubtitleEN = "panduan_sebelum_subtitle_en"
+	LandingPanduanPersiapanEN       = "panduan_persiapan_en"
+	LandingPanduanAlurEN            = "panduan_alur_en"
 
 	// Varian Inggris teks footer (deskripsi, hak cipta, tautan). Nama dan
 	// inisial brand tidak diterjemahkan karena merupakan identitas tetap.

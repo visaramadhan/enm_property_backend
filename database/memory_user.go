@@ -261,6 +261,16 @@ func (r *memoryPlanRepository) Update(plan *models.Plan) error {
 	return nil
 }
 
+func (r *memoryPlanRepository) Delete(id string) error {
+	r.store.mu.Lock()
+	defer r.store.mu.Unlock()
+	if _, exists := r.store.plans[id]; !exists {
+		return ErrNotFound
+	}
+	delete(r.store.plans, id)
+	return nil
+}
+
 func (r *memoryPlanRepository) GetByID(id string) (*models.Plan, error) {
 	r.store.mu.RLock()
 	defer r.store.mu.RUnlock()

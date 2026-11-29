@@ -189,6 +189,20 @@ func (s *PlanService) SetActive(id string, active bool) (dto.PlanView, error) {
 	return dto.NewPlanView(plan), nil
 }
 
+// Delete menghapus paket langganan dari katalog.
+func (s *PlanService) Delete(id string) error {
+	if _, err := s.GetByID(id); err != nil {
+		return err
+	}
+	if err := s.deps.Repos.Plans.Delete(id); err != nil {
+		if database.IsNotFound(err) {
+			return httpx.NotFound("Paket tidak ditemukan")
+		}
+		return httpx.Internal(err)
+	}
+	return nil
+}
+
 // Reorder menetapkan urutan paket sesuai daftar ID yang dikirim.
 func (s *PlanService) Reorder(req dto.ReorderPlansRequest) ([]dto.PlanView, error) {
 	for index, id := range req.PlanIDs {

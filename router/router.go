@@ -318,6 +318,7 @@ func New(deps Deps) *gin.Engine {
 	super.PUT("/packages/:id", adminPlanHandler.Update)
 	super.PATCH("/packages/:id/status", adminPlanHandler.SetStatus)
 	super.PATCH("/packages/order", adminPlanHandler.Reorder)
+	super.DELETE("/packages/:id", adminPlanHandler.Delete)
 
 	// Master data kategori properti.
 	super.POST("/categories", adminCategoryHandler.Create)

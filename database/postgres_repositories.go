@@ -23,6 +23,7 @@ func NewPostgresRepositories(pool *pgxpool.Pool) Repositories {
 		Analytics:     &postgresAnalyticsRepository{pool: pool},
 		Settings:      &postgresSettingRepository{pool: pool},
 		Landings:      &postgresLandingRepository{pool: pool},
+		LegalPages:    &postgresLegalRepository{pool: pool},
 		Audits:        &postgresAuditRepository{pool: pool},
 	}
 }

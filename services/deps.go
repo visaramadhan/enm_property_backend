@@ -54,6 +54,7 @@ type Services struct {
 	Report       *ReportService
 	Setting      *SettingService
 	Landing      *LandingService
+	Legal        *LegalService
 	Audit        *AuditService
 	Scheduler    *SchedulerService
 }
@@ -100,6 +101,7 @@ func NewServices(deps Deps) *Services {
 		Report:       report,
 		Setting:      setting,
 		Landing:      &LandingService{deps: deps},
+		Legal:        &LegalService{deps: deps},
 		Audit:        audit,
 	}
 	services.Scheduler = &SchedulerService{

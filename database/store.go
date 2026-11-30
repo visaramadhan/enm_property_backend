@@ -33,6 +33,7 @@ type Store struct {
 	contacts      []*models.PropertyContact
 	settings      map[string]*models.Setting
 	landing       map[string]*models.LandingContent
+	legalPages    map[string]*models.LegalPage
 	audits        []*models.AuditLog
 }
 
@@ -53,6 +54,7 @@ func NewStore() *Store {
 		favorites:     make(map[string]*models.Favorite),
 		settings:      make(map[string]*models.Setting),
 		landing:       make(map[string]*models.LandingContent),
+		legalPages:    make(map[string]*models.LegalPage),
 	}
 }
 
@@ -216,6 +218,14 @@ func copySetting(in *models.Setting) *models.Setting {
 }
 
 func copyLanding(in *models.LandingContent) *models.LandingContent {
+	if in == nil {
+		return nil
+	}
+	out := *in
+	return &out
+}
+
+func copyLegalPage(in *models.LegalPage) *models.LegalPage {
 	if in == nil {
 		return nil
 	}

@@ -224,6 +224,17 @@ type LandingRepository interface {
 	Set(content *models.LandingContent) error
 }
 
+// LegalPageRepository menangani halaman legal publik (Agreement, Disclaimer,
+// Privacy Policy) yang isinya dikelola lewat CMS.
+type LegalPageRepository interface {
+	All() []*models.LegalPage
+	GetBySlug(slug string) (*models.LegalPage, error)
+	// Create menyisipkan halaman baru tanpa menimpa yang sudah ada (idempoten).
+	Create(page *models.LegalPage) error
+	// Update menyimpan judul/isi halaman tanpa mengubah salinan default.
+	Update(page *models.LegalPage) error
+}
+
 // AuditRepository menangani catatan audit.
 type AuditRepository interface {
 	Create(entry *models.AuditLog) error
@@ -246,6 +257,7 @@ type Repositories struct {
 	Analytics     AnalyticsRepository
 	Settings      SettingRepository
 	Landings      LandingRepository
+	LegalPages    LegalPageRepository
 	Audits        AuditRepository
 }
 
@@ -265,6 +277,7 @@ func NewMemoryRepositories(store *Store) Repositories {
 		Analytics:     &memoryAnalyticsRepository{store: store},
 		Settings:      &memorySettingRepository{store: store},
 		Landings:      &memoryLandingRepository{store: store},
+		LegalPages:    &memoryLegalRepository{store: store},
 		Audits:        &memoryAuditRepository{store: store},
 	}
 }

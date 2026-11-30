@@ -71,6 +71,12 @@ func main() {
 		repos = database.NewPostgresRepositories(pool)
 	}
 
+	// Isi awal halaman legal (Agreement, Disclaimer, Privacy Policy) bila belum
+	// ada. Idempoten sehingga aman dijalankan setiap kali server menyala.
+	if err := database.SeedLegalPages(repos); err != nil {
+		appLogger.Fatal().Err(err).Msg("gagal menyiapkan isi awal halaman legal")
+	}
+
 	firebaseClient, err := firebase.New(ctx, cfg.Firebase, cfg.Auth)
 	if err != nil {
 		appLogger.Fatal().Err(err).Msg("gagal menyiapkan klien Firebase")

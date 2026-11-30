@@ -76,6 +76,7 @@ func New(deps Deps) *gin.Engine {
 	adminSettingHandler := handler.NewAdminSettingHandler(svc)
 	siteSettingHandler := handler.NewSiteSettingHandler(svc)
 	landingHandler := handler.NewLandingHandler(svc)
+	legalHandler := handler.NewLegalHandler(svc)
 	adminAuditHandler := handler.NewAdminAuditHandler(svc)
 	ownerHandler := handler.NewOwnerHandler(svc)
 
@@ -155,6 +156,9 @@ func New(deps Deps) *gin.Engine {
 
 	// Konten landing page yang dirender ISR oleh frontend.
 	api.GET("/landing", landingHandler.Get)
+
+	// Halaman legal publik (Agreement, Disclaimer, Privacy Policy); hanya baca.
+	api.GET("/legal-pages/:slug", legalHandler.Get)
 
 	api.POST("/payments/midtrans/notification",
 		middleware.RateLimit(cfg.RateLimit, cfg.RateLimit.WebhookRequests),
@@ -276,6 +280,11 @@ func New(deps Deps) *gin.Engine {
 	admin.GET("/landing", landingHandler.Get)
 	admin.PUT("/landing", landingHandler.Update)
 	admin.POST("/landing/publish", landingHandler.Publish)
+
+	// Halaman legal (Agreement, Disclaimer, Privacy Policy) pada CMS admin.
+	admin.GET("/legal-pages", legalHandler.List)
+	admin.PUT("/legal-pages/:slug", legalHandler.Update)
+	admin.POST("/legal-pages/:slug/reset", legalHandler.Reset)
 
 	uploads.POST("/admin/properties/:id/photos",
 		authRequired,

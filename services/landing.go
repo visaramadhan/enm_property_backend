@@ -139,13 +139,20 @@ func (s *LandingService) Update(actorID string, req dto.UpdateLandingRequest) (d
 // Revalidate memicu revalidasi ISR halaman landing page pada frontend melalui
 // webhook /api/revalidate. Dipanggil tombol "Publish Perubahan Landing Page".
 func (s *LandingService) Revalidate(ctx context.Context) error {
-	token := strings.TrimSpace(s.deps.Config.App.RevalidationToken)
-	base := strings.TrimRight(strings.TrimSpace(s.deps.Config.App.FrontendURL), "/")
+	return revalidateFrontend(ctx, s.deps, "/")
+}
+
+// revalidateFrontend memanggil webhook /api/revalidate pada frontend untuk
+// membuang cache satu path halaman. Dipakai halaman landing (path "/") maupun
+// halaman legal ("/agreement", "/disclaimer", "/privacy-policy").
+func revalidateFrontend(ctx context.Context, deps Deps, path string) error {
+	token := strings.TrimSpace(deps.Config.App.RevalidationToken)
+	base := strings.TrimRight(strings.TrimSpace(deps.Config.App.FrontendURL), "/")
 	if token == "" || base == "" {
 		return httpx.Unprocessable("Revalidasi belum dikonfigurasi pada server")
 	}
 
-	endpoint := base + "/api/revalidate?secret=" + url.QueryEscape(token) + "&path=/"
+	endpoint := base + "/api/revalidate?secret=" + url.QueryEscape(token) + "&path=" + url.QueryEscape(path)
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
 		return httpx.Internal(err)
